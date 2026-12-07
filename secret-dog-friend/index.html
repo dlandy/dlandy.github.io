@@ -178,7 +178,12 @@ const CFG = {
     "Humans walk in sleepy and walk out happy. My person ties me up outside, but I can smell it all through the door.",
     "There's a wall in there where humans pin little papers. That's where I'll put it. If you can't find it, ask the human behind the counter whether a dog left something for " + "Krystal" + "."
   ],
-  hideWhen: "tomorrow"
+  hideWhen: "tomorrow",
+  // Observability: every report she submits is emailed to you. Leave empty to disable.
+  // Formspree: notifyUrl = "https://formspree.io/f/XXXXXXXX", notifyKey = "".
+  // Web3Forms (no account): notifyUrl = "https://api.web3forms.com/submit", notifyKey = your access key.
+  notifyUrl: "https://formspree.io/f/mzegzbjg",
+  notifyKey: ""
 };
 /* ────────────────────────────────────────────── */
 
@@ -191,6 +196,7 @@ document.getElementById("letter").innerHTML = `
   <p>We need your help. The dogs of Mercer Island need your help.</p>
   <p>I don't know if you can help us. I don't know if you will. But we need a human we can trust, and you're the one.</p>
   <p>I got your name from ${CFG.friends}. They say you're the one human on this island every dog can trust. They say you listen.</p>
+  <p>About the picture on the flyer. I should explain. I didn't have a photo of you, so I searched the internet, which is a thing I can do, and I found that one, and I showed it to Hershey and Popcorn. They were very sure it was you. Very sure. Hershey sniffed the screen. Popcorn barked twice, which for Popcorn is a lot. So I went with it. If it isn't you, I apologize, and also you should know there is someone out there who looks exactly like you, and she is going to get a very confusing flyer.</p>
   <p>I know you don't know me. I can't tell you who I am. It's too dangerous right now.</p>
   <p>My friend ${CFG.psychic} is gone.</p>
   <p>${CFG.psychic} is a dog. ${CFG.psychic} is also a psychic. A psychic dog. She's about eight years old, and she's been solving crimes for six of them.</p>
@@ -269,6 +275,13 @@ form.addEventListener("submit", e => {
   go.disabled = true;
   go.textContent = "Translating…";
   const rep = { heard, where, at: new Date().toISOString() };
+  if (CFG.notifyUrl) {
+    fetch(CFG.notifyUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ access_key: CFG.notifyKey || undefined, subject: "Secret Dog Friend: a report came in", _subject: "Secret Dog Friend: a report came in", where: where || "(blank)", heard, at: rep.at })
+    }).catch(() => {});
+  }
   log.innerHTML = "";
   log.hidden = false;
   const fast = matchMedia("(prefers-reduced-motion: reduce)").matches;
